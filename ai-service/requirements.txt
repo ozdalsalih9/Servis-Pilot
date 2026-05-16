@@ -1,0 +1,9 @@
+fastapi==0.124.2
+uvicorn[standard]==0.38.0
+python-multipart==0.0.20
+httpx>=0.28.0
+numpy>=2.0.0
+pandas>=2.2.0
+scikit-learn>=1.5.0
+torch>=2.0.0
+faster-whisper>=1.2.0

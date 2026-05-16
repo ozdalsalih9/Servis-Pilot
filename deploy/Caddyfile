@@ -1,0 +1,21 @@
+{
+    admin off
+}
+
+http://{$PUBLIC_HOST:localhost} {
+    redir https://{$PUBLIC_HOST:localhost}{uri} 308
+}
+
+https://{$PUBLIC_HOST:localhost} {
+    tls internal
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+    }
+
+    reverse_proxy api:8080
+}

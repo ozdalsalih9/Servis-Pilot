@@ -1,0 +1,53 @@
+# IDE / OS
+.DS_Store
+.idea/
+.vs/
+.vscode/
+*.iml
+*.suo
+*.user
+
+# .NET
+bin/
+obj/
+TestResults/
+coverage/
+*.cache
+*.log
+*.db
+*.sqlite
+
+# Runtime data
+App_Data/
+src/**/App_Data/
+
+# Environment files
+.env
+.env.*
+!.env.example
+!.env.production.example
+deploy/.env
+deploy/.env.*
+!deploy/.env.example
+!deploy/.env.production.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+ai-service/data/
+ai-service/models/
+
+# Flutter / Dart
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+mobile/servispilot_mobile/build/
+mobile/servispilot_mobile/android-build.log
+mobile/servispilot_mobile/flutter-run*.log
+
+# Local generated files
+*.apk

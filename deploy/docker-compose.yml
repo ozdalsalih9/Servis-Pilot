@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: servispilot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-servispilot}
+      POSTGRES_USER: ${POSTGRES_USER:-servispilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-servispilot}
+    ports:
+      - "5432:5432"
+    volumes:
+      - servispilot_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-servispilot} -d ${POSTGRES_DB:-servispilot}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: src/ServisPilot.Api/Dockerfile
+    container_name: servispilot-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: ${ASPNETCORE_URLS:-http://+:8080}
+      Jwt__Issuer: ${JWT__ISSUER:-ServisPilot}
+      Jwt__Audience: ${JWT__AUDIENCE:-ServisPilot.Mobile}
+      Jwt__SigningKey: ${JWT__SIGNINGKEY:-servispilot-dev-signing-key-change-me}
+      Jwt__ExpirationMinutes: ${JWT__EXPIRATIONMINUTES:-120}
+      Jwt__RefreshTokenDays: ${JWT__REFRESHTOKENDAYS:-14}
+      ConnectionStrings__DefaultConnection: ${CONNECTIONSTRINGS__DEFAULTCONNECTION:-Host=postgres;Port=5432;Database=servispilot;Username=servispilot;Password=servispilot}
+      DataProtection__ApplicationName: ${DATAPROTECTION__APPLICATIONNAME:-ServisPilot}
+      DataProtection__KeysPath: ${DATAPROTECTION__KEYSPATH:-/var/servispilot/dpkeys}
+      FileStorage__RootPath: ${FILESTORAGE__ROOTPATH:-/var/servispilot/storage}
+      FileStorage__MaxFileSizeBytes: ${FILESTORAGE__MAXFILESIZEBYTES:-15728640}
+    ports:
+      - "8080:8080"
+    volumes:
+      - servispilot_dpkeys:/var/servispilot/dpkeys
+      - servispilot_storage:/var/servispilot/storage
+
+volumes:
+  servispilot_postgres:
+  servispilot_dpkeys:
+  servispilot_storage:

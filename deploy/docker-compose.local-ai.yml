@@ -1,0 +1,49 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: servispilot-ollama
+    restart: unless-stopped
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - servispilot_ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  local-ai:
+    build:
+      context: ..
+      dockerfile: ai-service/Dockerfile
+    container_name: servispilot-local-ai
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    environment:
+      SERVISPILOT_LLM_ENABLED: ${SERVISPILOT_LLM_ENABLED:-true}
+      SERVISPILOT_OLLAMA_BASE_URL: ${SERVISPILOT_OLLAMA_BASE_URL:-http://ollama:11434}
+      SERVISPILOT_OLLAMA_MODEL: ${SERVISPILOT_OLLAMA_MODEL:-qwen3:0.6b}
+      SERVISPILOT_LLM_TIMEOUT_SECONDS: ${SERVISPILOT_LLM_TIMEOUT_SECONDS:-20}
+      SERVISPILOT_LLM_MAX_OUTPUT_TOKENS: ${SERVISPILOT_LLM_MAX_OUTPUT_TOKENS:-900}
+    ports:
+      - "${LOCAL_AI_PORT:-9000}:9000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/health', timeout=3).read()\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  api:
+    depends_on:
+      local-ai:
+        condition: service_healthy
+    environment:
+      Ai__Local__Enabled: ${AI__LOCAL__ENABLED:-true}
+      Ai__Local__BaseUrl: ${AI__LOCAL__BASEURL:-http://local-ai:9000}
+      Ai__Local__TimeoutSeconds: ${AI__LOCAL__TIMEOUTSECONDS:-90}
+      Ai__Transcription__Provider: ${AI__TRANSCRIPTION__PROVIDER:-local-http}
+
+volumes:
+  servispilot_ollama:
